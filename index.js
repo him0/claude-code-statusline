@@ -53,6 +53,7 @@ const EFFORT_SHORT = {
 
 const CLI_ARGS = process.argv.slice(2);
 const SHOW_PR_TITLE = CLI_ARGS.includes("--pr-title");
+const SHOW_SESSION_NAME = CLI_ARGS.includes("--session-name");
 
 function getCacheTtl() {
   const envTtl = process.env.STATUSLINE_PR_CACHE_TTL_MS;
@@ -301,6 +302,9 @@ if (process.stdin.isTTY) {
     "  --pr-title    Show PR title on a 2nd line as `<title> #<number>`",
   );
   console.log("                (suppresses the inline #N next to the branch)");
+  console.log(
+    "  --session-name  Show the session name (/rename or auto title) on a 2nd line",
+  );
   console.log("");
   process.exit(0);
 }
@@ -615,6 +619,16 @@ function generateStatusLine(data) {
 
   // 画面幅が足りなければ、意味のある切れ目（グループ境界）で折り返す
   const outputLines = [layoutGroups(groups, getTerminalWidth())];
+
+  // session_name は /rename や --name の名前、または自動生成タイトル。
+  // 既定の表示名のときは入力に含まれないので、その場合は行ごと出さない。
+  // 改行やエスケープが混じると行が崩れるので制御文字は落とす。
+  const sessionName = (data.session_name ?? "")
+    .replace(/[\x00-\x1f\x7f]/g, "")
+    .trim();
+  if (SHOW_SESSION_NAME && sessionName) {
+    outputLines.push(`session: ${sessionName}`);
+  }
 
   if (SHOW_PR_TITLE && prInfoForTitleLine && prInfoForTitleLine.title) {
     outputLines.push(

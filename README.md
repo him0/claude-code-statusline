@@ -17,6 +17,7 @@ Custom statusLine command for Claude Code.
 - Claude Code service health: when the [status page](https://status.claude.com) reports the **Claude Code** component as degraded, a clickable status label appears at the end of the line (hidden while operational)
 - Width-aware wrapping: when the terminal is too narrow, the line wraps at group boundaries (the ` | ` separators) so each group stays intact
 - Optional `--pr-title` mode: show the PR title on a 2nd line as `<title> #<number>` (whole line clickable)
+- Optional `--session-name` mode: show the session name (`/rename`, `--name`, or the auto-generated title) on a 2nd line
 
 ## Output Sample
 
@@ -87,6 +88,17 @@ claude-code-statusline (wt) feature-branch* +35 -74 | Fable 5 xhi 29.0k/1M [3%] 
 ```
 
 The whole 2nd line is a clickable link that opens the PR. Requires `gh` CLI to be authenticated. When the current branch has no open PR, the 2nd line is omitted.
+
+### Session name (optional)
+
+Pass `--session-name` to show the session name, prefixed with `session:`, on its own line below the main line:
+
+```
+claude-code-statusline feature-branch* +35 -74 | Fable 5 xhi 29.0k/1M [3%] cache 42m | 02:15/03:45 [↑12.3k ↓5.6k] [$0.42]
+session: Refactor the PR lookup cache
+```
+
+The name comes from the `session_name` input field: the name set with `/rename` or `--name`, or the title Claude Code generates for the session. When the session has neither (the default display name), the line is omitted. Control characters are stripped so a name cannot break the layout. Combined with `--pr-title`, the session name comes first and the PR title follows on the next line.
 
 ### PR lookup cache
 
